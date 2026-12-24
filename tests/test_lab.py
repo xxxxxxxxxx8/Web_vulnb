@@ -81,9 +81,14 @@ def test_strange_input_never_crashes_the_lab(client, slug, version, field, value
 
 
 def test_reset_brings_the_data_back(client):
-    client.post('/mass-assignment/broken', data={'role': 'admin'})
+    client.post('/stored-xss/broken', data={'name': 'mallory', 'text': 'hello'})
     client.post('/reset')
-    assert store.profile['role'] == 'customer'
+    assert store.comments == [('bob', 'Does it come in blue?')]
+
+
+def test_an_attack_on_the_broken_form_does_not_reach_the_fixed_one(client):
+    client.post('/mass-assignment/broken', data={'role': 'admin'})
+    assert NORMAL['mass-assignment'] in client.post('/mass-assignment/fixed', data={'role': 'admin'}).text
 
 
 def test_other_websites_cannot_use_the_lab(client):

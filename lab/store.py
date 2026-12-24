@@ -17,7 +17,6 @@ INSERT INTO invoices VALUES (1001, 'alice', 'Desk lamp', 40), (1002, 'bob', 'Flo
 '''
 
 comments = []
-profile = {}
 lock = Lock()
 db = sqlite3.connect(':memory:', check_same_thread=False)
 db.row_factory = sqlite3.Row
@@ -25,10 +24,12 @@ db.row_factory = sqlite3.Row
 
 def reset():
     comments[:] = [('bob', 'Does it come in blue?')]
-    profile.clear()
-    profile.update(name='alice', city='Rabat', role='customer')
     with lock:
         db.executescript(SCHEMA)
+
+
+def load_profile():
+    return {'name': 'alice', 'city': 'Rabat', 'role': 'customer'}
 
 
 def rows(sql, *values):

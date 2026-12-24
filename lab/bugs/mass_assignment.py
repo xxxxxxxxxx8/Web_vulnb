@@ -16,10 +16,12 @@ links = {
 
 
 def broken(form):
-    store.profile.update(form)
-    return [dict(store.profile)]
+    profile = store.load_profile()
+    profile.update(form)
+    return [profile]
 
 
 def fixed(form):
-    store.profile.update(name=form['name'], city=form['city'])
-    return [dict(store.profile)]
+    profile = store.load_profile()
+    profile.update(name=form['name'], city=form['city'])
+    return [profile]
