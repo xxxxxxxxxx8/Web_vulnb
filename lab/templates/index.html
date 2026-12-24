@@ -8,5 +8,9 @@ Attack the broken one, throw the same attack at the fixed one, then compare the 
   <li><a href="{{ url_for('show', slug=key) }}">{{ item.name }}</a><span>{{ item.feature }}</span></li>
   {% endfor %}
 </ul>
+{% if config.IN_TAB %}
+<p>All data is made up, and nothing you send leaves this browser tab. Elsewhere, only test what you have permission to test.</p>
+{% else %}
 <p>This app is unsafe on purpose and only answers on your own computer. Please keep it that way.</p>
+{% endif %}
 {% endblock %}

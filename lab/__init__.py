@@ -1,14 +1,18 @@
 import inspect
 import shlex
+from urllib.parse import parse_qsl, urlencode
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from . import bugs, store
 
+SIDES = 'broken', 'fixed'
 
-def create_app():
+
+def create_app(in_tab=False):
     app = Flask(__name__)
     app.config['TRUSTED_HOSTS'] = ['127.0.0.1', 'localhost']
+    app.config['IN_TAB'] = in_tab
     store.reset()
 
     @app.before_request
@@ -19,7 +23,12 @@ def create_app():
 
     @app.context_processor
     def shared():
-        return {'bugs': bugs.ALL, 'source': inspect.getsource}
+        return {'bugs': bugs.ALL, 'source': inspect.getsource, 'encode': urlencode}
+
+    @app.errorhandler(404)
+    @app.errorhandler(405)
+    def missing(error):
+        return render_template('missing.html'), error.code
 
     @app.get('/')
     def index():
@@ -27,27 +36,32 @@ def create_app():
 
     @app.get('/<slug>')
     def show(slug):
-        return lesson(slug)
+        bug = find(slug)
+        results = {side: getattr(bug, side)({}) for side in SIDES} if hasattr(bug, 'on_open') else {}
+        return lesson(slug, results, bug.attack if 'attack' in request.args else {})
 
     @app.post('/<slug>/<version>')
     def run(slug, version):
-        if slug not in bugs.ALL or version not in ('broken', 'fixed'):
+        bug = find(slug)
+        if version not in SIDES:
             abort(404)
-        bug = bugs.ALL[slug]
-        form = dict.fromkeys(bug.fields, '') | request.form.to_dict()
-        return lesson(slug, version=version, form=form, result=getattr(bug, version)(form))
+        raw = request.form.get('request')
+        sent = request.form.to_dict() if raw is None else dict(parse_qsl(raw, keep_blank_values=True))
+        form = dict.fromkeys(bug.fields, '') | sent
+        return lesson(slug, {version: getattr(bug, version)(form)}, form)
 
     @app.post('/reset')
     def reset():
         store.reset()
         return redirect(url_for('index'))
 
-    def lesson(slug, **context):
-        if slug not in bugs.ALL:
-            abort(404)
+    def find(slug):
+        return bugs.ALL.get(slug) or abort(404)
+
+    def lesson(slug, results, form):
         bug = bugs.ALL[slug]
         data = ' '.join('--data-urlencode ' + shlex.quote(f'{key}={value}') for key, value in bug.attack.items())
         command = f'curl {data} {url_for("run", slug=slug, version="broken", _external=True)}'
-        return render_template('bug.html', slug=slug, bug=bug, command=command, **context)
+        return render_template('bug.html', slug=slug, bug=bug, form=form, results=results, command=command)
 
     return app

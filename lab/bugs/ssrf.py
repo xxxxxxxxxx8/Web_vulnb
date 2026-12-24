@@ -14,13 +14,15 @@ task = (
 )
 fields = {'url': 'https://example.com/'}
 attack = {'url': ADMIN_URL}
+loot = {'lab-key-7f3a': 'The server opened its own admin service for you.'}
 why = (
     'The broken version opens any address, and the server can reach places you cannot. The fixed version only opens '
-    'sites from a short list, and does not follow redirects that lead away from them.'
+    'sites from a short list, and it follows no redirects, because one of those sites could send it somewhere else.'
 )
 links = {
     'PortSwigger': 'https://portswigger.net/web-security/ssrf',
     'OWASP': 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html',
+    'CWE-918': 'https://cwe.mitre.org/data/definitions/918.html',
 }
 
 

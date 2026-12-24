@@ -38,6 +38,21 @@ def test_every_bug_is_tested():
 
 
 @pytest.mark.parametrize('slug', LOOT)
+def test_the_hint_fills_in_both_forms(client, slug):
+    page = html.unescape(client.get(f'/{slug}?attack=1').text)
+    for value in bugs.ALL[slug].attack.values():
+        assert page.count(f'value="{value}"') >= 2 or page.count(f'={value}</textarea>') == 2
+
+
+@pytest.mark.parametrize('slug', [slug for slug in LOOT if slug != 'stored-xss'])
+def test_the_page_says_when_an_attack_worked(client, slug):
+    bug = bugs.ALL[slug]
+    assert 'class="won"' in client.post(f'/{slug}/broken', data=bug.attack).text
+    assert 'class="won"' not in client.post(f'/{slug}/fixed', data=bug.attack).text
+    assert 'class="won"' not in client.post(f'/{slug}/broken', data=bug.fields).text
+
+
+@pytest.mark.parametrize('slug', LOOT)
 def test_attack_works_on_the_broken_version(client, slug):
     assert LOOT[slug] in answer(client, slug, 'broken', bugs.ALL[slug].attack)
 
@@ -57,6 +72,27 @@ def test_search_can_reveal_the_unreleased_product(client):
     trick = {'q': "' OR released = 0 --"}
     assert 'Secret prototype' in answer(client, 'sql-injection', 'broken', trick)
     assert 'Secret prototype' not in answer(client, 'sql-injection', 'fixed', trick)
+
+
+def test_comments_wait_for_the_next_visitor(client):
+    client.post('/stored-xss/broken', data=bugs.ALL['stored-xss'].attack)
+    for _ in range(2):
+        page = client.get('/stored-xss').text
+        broken, fixed = (page.split(f'id="{side}-result"')[1].split('</section>')[0] for side in ('broken', 'fixed'))
+        assert LOOT['stored-xss'] in broken and LOOT['stored-xss'] not in fixed and '&lt;img src=x' in fixed
+    assert len(store.comments) == 2
+
+
+def test_a_request_can_carry_more_than_its_form(client):
+    request = {'request': 'name=alice&city=Rabat&role=admin'}
+    assert LOOT['mass-assignment'] in answer(client, 'mass-assignment', 'broken', request)
+    assert LOOT['mass-assignment'] not in answer(client, 'mass-assignment', 'fixed', request)
+
+
+def test_a_broken_download_also_takes_a_full_path(client):
+    secret = bugs.ALL['path-traversal'].PUBLIC.parent / 'private' / 'passwords.txt'
+    assert 'lab-4417' in answer(client, 'path-traversal', 'broken', {'file': str(secret)})
+    assert 'File not found.' in answer(client, 'path-traversal', 'fixed', {'file': str(secret)})
 
 
 @pytest.mark.parametrize('file', ['/etc/hostname', '../private/passwords.txt', '..', '\0', 'x/../../private/passwords.txt'])
@@ -101,6 +137,6 @@ def test_pages_show_the_code_that_runs(client):
     assert 'def broken(form):' in page and 'def fixed(form):' in page
 
 
-def test_unknown_pages(client):
-    assert client.get('/nothing').status_code == 404
-    assert client.post('/ssrf/other').status_code == 404
+def test_unknown_pages_lead_back(client):
+    for page, status in ((client.get('/nothing'), 404), (client.post('/ssrf/other'), 404), (client.get('/ssrf/broken'), 405)):
+        assert page.status_code == status and 'Go to the front page' in page.text

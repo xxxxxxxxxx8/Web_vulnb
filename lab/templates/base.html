@@ -15,7 +15,8 @@
       <li><a href="{{ url_for('show', slug=key) }}"{% if key == slug %} aria-current="page"{% endif %}>{{ item.name }}</a></li>
       {% endfor %}
     </ul>
-    <form method="post" action="{{ url_for('reset') }}"><button class="quiet">Reset the data</button></form>
+    {% if slug %}<a class="all" href="{{ url_for('index') }}">All six bugs</a>{% endif %}
+    {% if not config.IN_TAB %}<form method="post" action="{{ url_for('reset') }}"><button class="quiet">Reset the data</button></form>{% endif %}
   </nav>
   <main>{% block main %}{% endblock %}</main>
 </body>
