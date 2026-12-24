@@ -2,7 +2,6 @@
   color-scheme: light dark;
   --bar: #2b2447;
   --on-bar: #f3f0fb;
-  --soft: #b9b0da;
   --page: #fbfaf7;
   --alarm: #b3341f;
 }
@@ -27,19 +26,27 @@ header {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: .4rem 2rem;
-  padding: .7rem 1.25rem;
+  gap: .5rem 2rem;
+  padding: .6rem 1.25rem;
   background: var(--bar);
   color: var(--on-bar);
 }
 
-header p { margin: 0; font-weight: 600; }
+header p { margin: 0; max-width: 28rem; font-size: .9375rem; line-height: 1.4; }
 
-header div { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.25rem; }
+header div { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
 
-#address { font: .875rem ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-
-#state { color: var(--soft); }
+#address {
+  flex: 1 1 24rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: .35rem .9rem;
+  border-radius: 99rem;
+  background: rgb(0 0 0 / .28);
+  font: .875rem/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
 
 header a, header button {
   font: inherit;
@@ -61,6 +68,8 @@ iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; bac
 iframe.next { visibility: hidden; }
 
 #app[aria-busy='true'] iframe { pointer-events: none; }
+
+#state { margin: 0; padding: .4rem 1.25rem; background: var(--bar); color: var(--on-bar); font-size: .9375rem; }
 
 #toast {
   position: fixed;
@@ -86,7 +95,7 @@ iframe.next { visibility: hidden; }
 :focus-visible { outline: 3px solid #b7a5ff; outline-offset: 2px; }
 
 @media (max-width: 40rem) {
-  header { padding: .5rem 1rem; font-size: .9375rem; }
-  #state { flex-basis: 100%; }
-  :root[data-ready] #state { display: none; }
+  header { padding: .5rem 1.25rem; font-size: .9375rem; }
+  header span, #address { display: none; }
+  #toast { position: static; max-width: none; justify-content: space-between; }
 }
