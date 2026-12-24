@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web bug lab, live</title>
+  <meta name="description" content="Six classic web security holes to attack and fix, running safely inside your own browser tab.">
+  <link rel="icon" href="static/icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <header>
+    <p>This lab runs inside your browser tab. There is no server behind it, so attack it as hard as you like.</p>
+    <div>
+      <code id="address" data-host="http://127.0.0.1:5000"></code>
+      <span id="state" role="status" data-ready="Python is running.">Python is starting, give it a few seconds.</span>
+      <button id="restart">Start over</button>
+      <a href="https://github.com/xxxxxxxxxx8/Web_vulnb">Read the code</a>
+    </div>
+  </header>
+  <main id="app" data-title="The lab"></main>
+  <aside id="toast" role="alert" hidden data-popup="Your script ran. Everyone who opens this page would run it too.">
+    <div><strong></strong><p></p></div>
+    <button>Close</button>
+  </aside>
+  <noscript>The lab needs JavaScript and WebAssembly.</noscript>
+</body>
+</html>

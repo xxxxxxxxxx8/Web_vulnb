@@ -2,6 +2,8 @@
 
 Six small web features, each written twice: once with a classic security hole, once without. Break the first version, throw the same attack at the second, then read both functions side by side to see which line made the difference.
 
+**[Open the lab in your browser](https://xxxxxxxxxx8.github.io/Web_vulnb/)**. Nothing to install: it runs inside your own tab, with no server to hurt.
+
 ![The SQL injection page. The broken search has just handed over the API keys of two users.](docs/sql-injection.png)
 
 | Bug | The feature | What you walk away with | Read more |
@@ -17,9 +19,9 @@ Six small web features, each written twice: once with a classic security hole, o
 
 Stuck? Every page has a working attack hidden behind a click, and an explanation of the fix.
 
-## Run it
+## Run your own copy
 
-You need Python 3.10 or newer.
+The browser version is the quickest way in. A copy of your own can also be attacked with curl and Burp. You need Python 3.10 or newer.
 
 ```sh
 git clone https://github.com/xxxxxxxxxx8/Web_vulnb.git
@@ -50,5 +52,18 @@ The tests fire every attack at both versions. It has to work on the broken one a
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 ```
+
+## The browser version
+
+It is the same lab. [Pyodide](https://pyodide.org/), a Python that runs in the browser, answers every request inside the tab. A tab has no network of its own to attack, so [`web/browser.py`](web/browser.py) makes up a small one for the request forgery page. Whatever you inject stays in a sandboxed frame that can't touch the rest of the page.
+
+To build it and try it on your own machine:
+
+```sh
+web/build.sh
+python3 -m http.server --directory site
+```
+
+`web/publish.sh` puts the result on GitHub Pages.
 
 Practise here, and only test other systems when you have permission.
