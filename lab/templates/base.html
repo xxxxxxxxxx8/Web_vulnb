@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Web bug lab{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav aria-label="Bugs">
+    <a class="home" href="{{ url_for('index') }}">Web bug lab</a>
+    <ul>
+      {% for key, item in bugs.items() %}
+      <li><a href="{{ url_for('show', slug=key) }}"{% if key == slug %} aria-current="page"{% endif %}>{{ item.name }}</a></li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('reset') }}"><button class="quiet">Reset the data</button></form>
+  </nav>
+  <main>{% block main %}{% endblock %}</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block main %}
+<h1>Break it, then read the fix</h1>
+<p class="lead">Six small features, each written twice: once with a classic security hole, once without.
+Attack the broken one, throw the same attack at the fixed one, then compare the code.</p>
+<ul class="list">
+  {% for key, item in bugs.items() %}
+  <li><a href="{{ url_for('show', slug=key) }}">{{ item.name }}</a><span>{{ item.feature }}</span></li>
+  {% endfor %}
+</ul>
+<p>This app is unsafe on purpose and only answers on your own computer. Please keep it that way.</p>
+{% endblock %}

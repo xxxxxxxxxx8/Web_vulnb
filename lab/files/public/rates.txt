@@ -1,0 +1,5 @@
+Shipping rates
+
+Morocco   30
+Europe    90
+World    150

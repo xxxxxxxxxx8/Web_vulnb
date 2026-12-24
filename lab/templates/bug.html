@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ bug.name }} | Web bug lab{% endblock %}
+{% block main %}
+<h1>{{ bug.name }}</h1>
+<p class="lead">{{ bug.feature }}</p>
+<p><strong>Your task:</strong> {{ bug.task }}</p>
+
+<div class="pair">
+  {% for side, code in (('broken', bug.broken), ('fixed', bug.fixed)) %}
+  <section class="{{ side }}" id="{{ side }}">
+    <h2>{{ side|capitalize }}</h2>
+    <pre><code>{{ source(code) }}</code></pre>
+    <form method="post" action="{{ url_for('run', slug=slug, version=side) }}#{{ side }}">
+      {% for field, value in bug.fields.items() %}
+      <label>{{ field }}
+        <input name="{{ field }}" value="{{ form[field] if form and version == side else value }}" autocomplete="off" spellcheck="false">
+      </label>
+      {% endfor %}
+      <button>Send to the {{ side }} version</button>
+    </form>
+    {% if version == side %}
+    <div class="result" role="status">
+      {% if result is string %}
+        {% if result.__html__ is defined %}{{ result }}{% else %}<pre>{{ result }}</pre>{% endif %}
+      {% elif result %}
+      <table>
+        <tr>{% for key in result[0] %}<th scope="col">{{ key }}</th>{% endfor %}</tr>
+        {% for row in result %}<tr>{% for value in row.values() %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}
+      </table>
+      {% else %}<p>Nothing found.</p>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+
+<details>
+  <summary>Show me an attack that works</summary>
+  <p>Type this into the broken form:</p>
+  <dl>{% for field, value in bug.attack.items() %}<dt>{{ field }}</dt><dd><code>{{ value }}</code></dd>{% endfor %}</dl>
+  <p>Or send it from a terminal:</p>
+  <pre><code>{{ command }}</code></pre>
+</details>
+<details>
+  <summary>Why the fix works</summary>
+  <p>{{ bug.why }}</p>
+  <p>Read more: {% for label, url in bug.links.items() %}<a href="{{ url }}">{{ label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+</details>
+{% endblock %}
