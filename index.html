@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web bug lab</title>
+  <meta name="description" content="Six classic web security holes to attack and fix, running safely inside your own browser tab.">
+  <meta name="theme-color" content="#2b2447">
+  <link rel="canonical" href="https://xxxxxxxxxx8.github.io/Web_vulnb/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xxxxxxxxxx8.github.io/Web_vulnb/">
+  <meta property="og:title" content="Web bug lab">
+  <meta property="og:description" content="Six classic web security holes to attack and fix, running safely inside your own browser tab.">
+  <meta property="og:image" content="https://xxxxxxxxxx8.github.io/Web_vulnb/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The SQL injection lesson. The broken search has just handed over the API keys of two users.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/icon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <header>
+    <p>This lab runs inside your browser tab. <span>There is no server behind it, so attack it as hard as you like.</span></p>
+    <code id="address" data-host="http://127.0.0.1:5000"></code>
+    <div>
+      <button id="restart" data-path="/reset">Start over</button>
+      <a href="https://github.com/xxxxxxxxxx8/Web_vulnb">Read the code</a>
+      <a href="https://github.com/xxxxxxxxxx8">More projects</a>
+    </div>
+  </header>
+  <main id="app" data-title="The lab"></main>
+  <p id="state" role="status" data-wait="Python is still loading. Your request goes out as soon as it is ready.">Python is loading. You can read meanwhile, attacks work in a moment.</p>
+  <aside id="toast" role="alert" hidden data-popup="Your script ran. Everyone who opens this page would run it too.">
+    <div><strong></strong><p></p></div>
+    <button>Close</button>
+  </aside>
+  <noscript>The lab needs JavaScript and WebAssembly.</noscript>
+</body>
+</html>
