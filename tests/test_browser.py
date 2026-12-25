@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -43,3 +44,10 @@ def test_every_page_is_drawn_beforehand():
     assert len(pages) == 13 and '/ssrf?attack=1' in pages
     for text in pages.values():
         assert 'curl' not in text and 'your own computer' not in text and 'Reset the data' not in text
+
+
+def test_the_page_is_built_with_the_python_of_the_browser():
+    """With any other version the browser silently ignores the compiled files and starts more slowly."""
+    pyodide = re.search(r'/pyodide/v(\d)(\d+)\.', (ROOT / 'web/worker.js').read_text())
+    build = re.search(r'python-version: "(.+)"', (ROOT / '.github/workflows/page.yml').read_text())
+    assert build[1] == '.'.join(pyodide.groups())
